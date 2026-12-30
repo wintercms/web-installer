@@ -145,6 +145,45 @@ export default {
     }
   }
 
+  &.warning {
+    .name {
+      background: $warning-color;
+      color: $darker-color;
+    }
+
+    .loading,
+    .icon {
+      border-color: $warning-color;
+    }
+
+    .icon {
+      position: relative;
+
+      &::after {
+        content: '!';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 70px;
+        height: 70px;
+        margin-top: -25px;
+        margin-left: -35px;
+
+        background: $warning-color;
+        border-radius: 50%;
+        color: $darker-color;
+        text-align: center;
+        line-height: 70px;
+        font-weight: 700;
+        font-size: 3em;
+      }
+    }
+
+    .description {
+      border-color: $warning-color;
+    }
+  }
+
   &.error {
     .name {
       background: $error-color;
