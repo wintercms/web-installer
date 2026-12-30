@@ -126,7 +126,8 @@ export default {
       this.ranChecks = true;
 
       Promise.all([
-        this.$api('GET', 'checkApi'),
+        // A gateway timeout rejects the request, which must not fail the PHP checks as well
+        this.$api('GET', 'checkApi').catch(() => ({ success: false })),
         this.$api('GET', 'checkPhpVersion'),
         this.$api('GET', 'checkPhpExtensions'),
       ]).then(
