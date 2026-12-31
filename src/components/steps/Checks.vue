@@ -117,22 +117,27 @@ export default {
       if (this.checks[check].status === false) {
         return 'error';
       }
+      if (this.checks[check].status === 'warning') {
+        return 'warning';
+      }
       return 'success';
     },
     runChecks() {
       this.ranChecks = true;
 
       Promise.all([
-        this.$api('GET', 'checkApi'),
+        // A gateway timeout rejects the request, which must not fail the PHP checks as well
+        this.$api('GET', 'checkApi').catch(() => ({ success: false })),
         this.$api('GET', 'checkPhpVersion'),
         this.$api('GET', 'checkPhpExtensions'),
       ]).then(
         (responses) => {
           this.completedChecks = true;
-          this.checksSuccessful = responses.every((response) => response.success === true);
+          // The Marketplace API is not needed for the installation, so it must not block it
+          this.checksSuccessful = responses[1].success && responses[2].success;
 
           // Set check responses
-          this.checks.api.status = responses[0].success;
+          this.checks.api.status = responses[0].success || 'warning';
           this.checks.phpVersion.status = responses[1].success;
           this.checks.phpExtensions.status = responses[2].success;
 
@@ -141,10 +146,10 @@ export default {
           if (responses[0].success) {
             this.checks.api.description = 'Your server is able to connect to the Winter CMS Marketplace API.';
           } else if (responses[0].error === 'Unable to verify SSL certificate or connection') {
-            this.checks.api.description = 'A secure connection could not be established with the Winter CMS Marketplace API.';
+            this.checks.api.description = 'A secure connection could not be established with the Winter CMS Marketplace API. You can continue, but the download may also fail.';
             this.secureError = true;
           } else {
-            this.checks.api.description = 'Your server could not connect to the Winter CMS Marketplace API.';
+            this.checks.api.description = 'The Winter CMS Marketplace API is currently unavailable. You can continue, but updates and plugin installs from the backend may not work until it is back.';
           }
 
           if (responses[1].success) {
@@ -190,7 +195,7 @@ export default {
       this.checks = {
         api: {
           status: null,
-          description: 'Check that we can connect to the Winter CMS Marketplace API to retrieve the installation files.',
+          description: 'Check that we can connect to the Winter CMS Marketplace API.',
         },
         phpVersion: {
           status: null,
